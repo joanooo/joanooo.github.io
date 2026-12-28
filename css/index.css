@@ -84,6 +84,8 @@ body {
   font-weight: 900;
   letter-spacing: clamp(-2px, -0.5vw, -4px);
   line-height: 1;
+  padding: 0 0.06em 0.2em;   /* 漸層要蓋到 J 的下緣，不然會被切掉 */
+  margin-bottom: -0.2em;
   background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 30%, #a5b4fc 55%, #818cf8 75%, #6366f1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -94,6 +96,7 @@ body {
 
 .main-title::after {
   content: 'Joanoo';
+  padding: inherit;
   position: absolute;
   top: 0; left: 0;
   background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.15) 50%, transparent 60%);

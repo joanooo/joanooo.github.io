@@ -137,6 +137,7 @@ const moreBtn = document.getElementById('more-btn');
 const moreTools = document.getElementById('more-tools');
 moreBtn.addEventListener('click', () => {
   moreTools.hidden = !moreTools.hidden;
+  moreTools.style.display = moreTools.hidden ? 'none' : '';
   moreBtn.setAttribute('aria-expanded', String(!moreTools.hidden));
   moreBtn.textContent = moreTools.hidden ? '更多工具' : '收起';
 });
