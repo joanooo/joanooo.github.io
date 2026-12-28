@@ -163,6 +163,10 @@ body {
   box-shadow: 0 8px 24px rgba(99,102,241,0.15);
 }
 
+button.tool-link { cursor: pointer; }
+.more-tools { margin-top: clamp(8px, 2vw, 16px); animation-duration: 0.5s; animation-delay: 0s; }
+.more-tools[hidden] { display: none; }
+
 .footer-dot {
   position: fixed;
   bottom: clamp(12px, 3vw, 24px);
