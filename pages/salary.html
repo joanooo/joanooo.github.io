@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>薪水小偷計算器</title>
+<link rel="stylesheet" href="../css/tools/salary.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>薪水小偷計算器</h1>
+    <p>看著錢一點一點流進口袋</p>
+  </header>
+
+  <div id="appRoot">
+    <div class="summary">
+      <div class="label">今日累計賺到</div>
+      <div class="amount"><span id="totalDollar">0</span><span class="cents">.<span id="totalCent">00</span></span> 元</div>
+      <div class="sub" id="totalSub">載入中…</div>
+      <div class="date" id="todayDate"></div>
+    </div>
+
+    <div class="summary month">
+      <div class="label">本月累計賺到</div>
+      <div class="amount"><span id="monthDollar">0</span><span class="cents">.<span id="monthCent">00</span></span> 元</div>
+      <div class="sub" id="monthSub"></div>
+    </div>
+
+    <div id="loadingHint" class="loading">讀取資料中…</div>
+    <div class="jobs" id="jobList" style="display:none;"></div>
+    <div id="emptyHint" class="empty" style="display:none;">還沒有任何工作身分，新增一個開始計算吧</div>
+
+    <div class="add-job">
+      <button id="showFormBtn">＋ 新增工作 / 身分</button>
+    </div>
+
+    <div class="form" id="jobForm" style="display:none;">
+      <div class="field">
+        <label>工作名稱</label>
+        <input type="text" id="fName" placeholder="例如：陳同學家教 / 早餐店打工" list="nameList">
+        <datalist id="nameList"></datalist>
+        <div class="hint" id="profileHint" style="display:none;"></div>
+      </div>
+
+      <div class="field">
+        <label>薪資方式</label>
+        <div class="radio-group">
+          <label class="radio-row">
+            <input type="radio" name="payMode" value="hourly_custom" checked>
+            自訂時薪
+            <input type="number" class="rate-input" id="rateHourlyCustom" placeholder="例如 500">
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="payMode" value="hourly_legal">
+            法定基本時薪（196 元／2026年）
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="payMode" value="monthly_custom">
+            自訂月薪（換算時薪，÷240小時）
+            <input type="number" class="rate-input" id="rateMonthlyCustom" placeholder="例如 35000">
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="payMode" value="monthly_legal">
+            法定基本月薪（29,500 元／2026年）
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>計算單位</label>
+        <div class="radio-group">
+          <label class="radio-row">
+            <input type="radio" name="granularity" value="second" checked>
+            精算到秒（連續滾動）
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="granularity" value="minute">
+            以分鐘計（每滿一分鐘才跳一次）
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>今日上限工時（小時，選填）</label>
+        <input type="number" id="fMaxHours" placeholder="不填代表沒有上限，例如今天排班 4 小時就填 4" step="0.5" min="0">
+      </div>
+
+      <div class="form-actions">
+        <button class="ghost" id="cancelFormBtn">取消</button>
+        <button class="primary" id="saveJobBtn">新增</button>
+      </div>
+    </div>
+
+    <div class="footnote">
+      資料只存在這個瀏覽器裡，不會上傳；換裝置或清除瀏覽資料就看不到了。<br>
+      「暫停」只是先停止計時，「下班」才會把今天結算存成一筆紀錄。
+    </div>
+  </div>
+
+</div>
+
+<script src="../js/tools/salary.js"></script>
+</body>
+</html>
