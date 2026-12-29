@@ -10,7 +10,7 @@ const spread=(n,from,to)=>{const w=[];for(let d=D(from);iso(d)<=to;d.setDate(d.g
   if(!w.length)w.push(to);return Array.from({length:n},(_,i)=>w[Math.min(w.length-1,Math.floor((i+1)*w.length/n)-1<0?0:Math.ceil((i+1)*w.length/n)-1)])};
 for(const t of Object.values(T)){const auto=typeof t.items[0]=='string',due=auto&&spread(t.items.length,t.from,t.to);
   t.base=t.items.map((x,i)=>({id:'i'+(i+1),t:auto?x:x[0],d:auto?due[i]:x[1]}));t.end=t.base.map(x=>x.d).sort().at(-1)}
-const S={},srv={},pend={},busy={},open={};let ready=false,db=null,filter='全部',dead='';
+const S={},srv={},pend={},busy={},open={};let ready=false,off=false,db=null,filter='全部',dead='';
 const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])?mix(o[k]||{},b[k]):b[k];return o};
 const calc=t=>{const s=S[t.id]||{},done=s.done||{};
   let it=t.base.map(x=>({...x}));for(const [id,e] of Object.entries(s.extra||{}))if(e&&e.t)it.push({id,t:e.t,d:e.d,x:1});
@@ -33,7 +33,7 @@ const drawTop=()=>{let k=0,n=0,late=0,ahead=0,td=0;const now=today();
   $('rows').innerHTML=Object.values(T).map(t=>{const c=calc(t);k+=c.k;n+=c.n;c.diff<0?late++:c.diff>0&&ahead++;for(const x of c.it)if(x.done===now)td++;
     const a=X(c.start),b=X(c.it.at(-1).d);return`<button class="r" data-go="${t.id}" style="--c:${t.c}" aria-label="${t.name}，${c.st[1]}"><span>${t.name}</span><div class="lane"><u style="left:${a}%;width:${Math.max(1,b-a)}%"></u>${c.reach&&c.reach>=A?`<b style="left:${Math.min(a,X(c.reach))}%;width:${Math.max(1.5,X(c.reach)-Math.min(a,X(c.reach)))}%"></b>`:''}${t.mark?`<em style="left:${X(t.mark)}%"></em>`:''}</div></button>`}).join('');
   $('grid').innerHTML=['01','02','03','04','05','06','07'].map(m=>`<div class="mon" style="left:${X('2027-'+m+'-01')}%">${+m}月</div>`).join('')+`<div id="now" style="left:${X(now)}%"><i>今天 ${md(now)}</i></div>`;
-  $('sum').innerHTML=dead?esc(dead):!ready?'讀取進度中…':`完成 <b>${k}</b>／${n} 件，今天勾了 <b>${td}</b> 件${late?`，<b>${late}</b> 項落後`:''}${ahead?`，<b>${ahead}</b> 項超前`:''}`};
+  $('sum').innerHTML=dead?esc(dead):!ready?'讀取進度中…':`完成 <b>${k}</b>／${n} 件，今天勾了 <b>${td}</b> 件${late?`，<b>${late}</b> 項落後`:''}${ahead?`，<b>${ahead}</b> 項超前`:''}${off?'。目前連不上同步，變更先存在這台，連上會自動補送':''}`};
 const drawAll=()=>{$('nav').innerHTML=['全部',...PLAN.map(g=>g.g)].map(g=>`<button data-f="${g}" aria-pressed="${g==filter}">${g}</button>`).join('');
   $('list').innerHTML=PLAN.filter(g=>filter=='全部'||g.g==filter).map(g=>`<section><h2>${g.g}</h2><div class="g">${g.tracks.map(t=>`<article class="t" id="t-${t.id}" style="--c:${t.c}">${card(t)}</article>`).join('')}</div></section>`).join('');drawTop()};
 let tm;const toast=(m,un)=>{const e=$('toast');e.firstElementChild.textContent=m;$('undo').hidden=!un;$('undo').onclick=()=>{e.hidden=true;un&&un()};e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,6000)};
@@ -54,15 +54,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.del){const old=S[d.t].extra[d.del];if(save(d.t,{extra:{[d.del]:null}}))toast('已刪除：'+old.t,()=>save(d.t,{extra:{[d.del]:old}}))}});
 document.addEventListener('submit',e=>{const id=e.target.dataset.add;if(!id)return;e.preventDefault();const n=$('n-'+id),t=n.value.trim(),d=$('d-'+id).value;if(!t||!d)return;
   if(!db||!ready){toast(dead||'還在讀取進度，請等一下');return}n.value='';save(id,{extra:{['x'+Date.now().toString(36)]:{t,d}}});toast('已加入：'+t)});
-// 進度存在這個瀏覽器的 localStorage；第一次打開時帶入搬過來的紀錄
-const KEY='progress-v1',read=()=>JSON.parse(localStorage.getItem(KEY)||'null');
-const put=(id,p)=>{const all=read()||{};all[id]=mix(all[id]||{},p);localStorage.setItem(KEY,JSON.stringify(all))};
-const store={doc:p=>{const id=p.split('/')[1],w=async v=>put(id,v);return{set:w,update:w}}};
-const load=()=>{const all=read()||{};for(const id in T){S[id]=all[id]||{};srv[id]=all[id]||{}}};
-const boot=()=>{try{if(!read())localStorage.setItem(KEY,JSON.stringify(SEED));load();db=store;ready=true}
+// 進度存在資料庫，手機和電腦共用。這個瀏覽器也留一份（KEY）和還沒送出的變更（WAIT），沒網路時照樣能勾，連上再補送。
+const KEY='progress-v1',WAIT='progress-wait',API='https://azlxwxvfgmtcwbwugpxg.supabase.co/rest/v1/rpc/progress_sync',PUB='sb_publishable_fcA4p9MUX9H_LtjMU7XNAA_qOh87Amf';
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||'null')||d,set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const load=()=>{const all=get(KEY,{});for(const id in T){S[id]=all[id]||{};srv[id]=all[id]||{}}};
+const queue=(id,p)=>set(WAIT,[...get(WAIT,[]),{n:Date.now().toString(36)+Math.random().toString(36).slice(2,8),id,p}]);
+const store={doc:p=>{const id=p.split('/')[1],w=async v=>{queue(id,v);const all=get(KEY,{});all[id]=mix(all[id]||{},v);set(KEY,all);sync()};return{set:w,update:w}}};
+// 同步功能上線前就在這個瀏覽器勾的：只送出和搬過來的紀錄不一樣的部分
+const carry=()=>{const old=get(KEY,null);if(!old||localStorage.getItem(WAIT)!==null)return;
+  for(const id in old){const a=old[id],b=SEED[id]||{},p={};
+    for(const f of ['done','extra'])for(const k in a[f]||{})if(JSON.stringify(a[f][k])!==JSON.stringify((b[f]||{})[k]))(p[f]=p[f]||{})[k]=a[f][k];
+    if(a.re)p.re=a.re;if(Object.keys(p).length)queue(id,p)}};
+let going=false,again=false;
+const once=async()=>{const sent=get(WAIT,[]),c=new AbortController(),t=setTimeout(()=>c.abort(),15000);let r;
+  try{r=await fetch(API,{method:'POST',signal:c.signal,headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify({k:SYNCKEY,patches:sent.map(x=>({id:x.id,p:x.p}))})});if(!r.ok)throw Error('sync '+r.status);r=await r.json()}finally{clearTimeout(t)}
+  const ids=new Set(sent.map(x=>x.n)),rest=get(WAIT,[]).filter(x=>!ids.has(x.n));for(const x of rest)r[x.id]=mix(r[x.id]||{},x.p);
+  const before=localStorage.getItem(KEY);set(WAIT,rest);set(KEY,r);return before!==localStorage.getItem(KEY)};
+const show=()=>{load();if(document.activeElement?.closest?.('.add'))drawTop();else Object.keys(T).forEach(drawCard),drawTop()};
+const sync=async()=>{if(going){again=true;return}going=true;
+  try{const ch=navigator.locks?await navigator.locks.request('progress-sync',once):await once(),was=off;off=false;if(ch)show();else if(was)drawTop()}
+  catch(e){console.warn(e);if(!off){off=true;drawTop()}}
+  going=false;if(again){again=false;sync()}};
+const boot=()=>{try{carry();if(!get(KEY,null))set(KEY,SEED);if(localStorage.getItem(WAIT)===null)set(WAIT,[]);load();db=store;ready=true}
   catch(e){dead='這個瀏覽器不允許儲存，沒辦法記錄進度'}
-  drawAll()};
-addEventListener('storage',e=>{if(e.key===KEY&&ready){load();drawAll()}});
+  drawAll();if(!ready)return;sync();
+  setInterval(()=>{if(!document.hidden)sync()},20000);addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})};
+addEventListener('storage',e=>{if(e.key===KEY&&ready)show()});
 let last=today();setInterval(()=>{if(today()!=last){last=today();drawAll()}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=last){last=today();drawAll()}});
 boot();
 }
