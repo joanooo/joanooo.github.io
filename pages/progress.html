@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>畢業前進度條</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/tools/progress.css">
+</head><body class="locked">
+<div id="glow"></div><canvas id="meteors" aria-hidden="true"></canvas>
+<header><div class="w">
+<div class="brand"><h1><a href="../index.html">Joanoo</a></h1><p>畢業前進度條</p><hr></div>
+<p id="sum" aria-live="polite">讀取進度中…</p>
+<div id="sky"><div class="plot" id="grid" aria-hidden="true"></div><div id="rows"></div></div>
+<p id="key">亮色超過「今天」那條線就是超前，還沒碰到就是落後。菱形是考試或口試。點任一列可以跳到清單。</p>
+</div></header>
+<div class="w" id="lock" hidden><p>這頁有上鎖，每台裝置輸入一次通行碼就好。</p>
+<form><input type="password" id="code" aria-label="通行碼" autocomplete="current-password" required><button>打開</button></form><p id="lockmsg" role="alert"></p></div>
+<nav aria-label="篩選"><div class="w" id="nav"></div></nav>
+<main class="w" id="list"></main>
+<div id="toast" role="status" hidden><span></span><button id="undo">復原</button></div>
+<script src="../js/tools/progress-meteors.js"></script>
+<script src="../js/tools/progress-gate.js"></script>
+</body></html>

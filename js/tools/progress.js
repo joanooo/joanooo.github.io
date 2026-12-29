@@ -1,0 +1,68 @@
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D=s=>new Date(s+'T00:00:00'),md=s=>+s.slice(5,7)+'/'+ +s.slice(8),day=s=>Math.round(D(s)/864e5);
+const today=()=>iso(new Date());
+const A='2026-12-29',Z='2027-07-31',X=s=>Math.max(0,Math.min(100,(day(s)-day(A))/(day(Z)-day(A))*100));
+const T={};PLAN.forEach(g=>g.tracks.forEach(t=>{t.g=g.g;t.c=g.c;T[t.id]=t}));
+// 把 n 件平均放進 from～to 的可用日
+const spread=(n,from,to)=>{const w=[];for(let d=D(from);iso(d)<=to;d.setDate(d.getDate()+1))if(d.getDay()&&!REST.includes(iso(d)))w.push(iso(d));
+  if(!w.length)w.push(to);return Array.from({length:n},(_,i)=>w[Math.min(w.length-1,Math.floor((i+1)*w.length/n)-1<0?0:Math.ceil((i+1)*w.length/n)-1)])};
+for(const t of Object.values(T)){const auto=typeof t.items[0]=='string',due=auto&&spread(t.items.length,t.from,t.to);
+  t.base=t.items.map((x,i)=>({id:'i'+(i+1),t:auto?x:x[0],d:auto?due[i]:x[1]}));t.end=t.base.map(x=>x.d).sort().at(-1)}
+const S={},srv={},pend={},busy={},open={};let ready=false,db=null,filter='全部',dead='';
+const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])?mix(o[k]||{},b[k]):b[k];return o};
+const calc=t=>{const s=S[t.id]||{},done=s.done||{};
+  let it=t.base.map(x=>({...x}));for(const [id,e] of Object.entries(s.extra||{}))if(e&&e.t)it.push({id,t:e.t,d:e.d,x:1});
+  if(s.re&&s.re.from){const m=it.filter(x=>!x.x&&(s.re.ids||[]).includes(x.id)),end=t.end>s.re.from?t.end:s.re.from,q=spread(m.length,s.re.from,end);m.forEach((x,i)=>x.d=q[i])}
+  it.forEach(x=>x.done=done[x.id]||'');it=it.map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?-1:a[0].d>b[0].d?1:a[1]-b[1]).map(a=>a[0]);
+  const now=today(),k=it.filter(x=>x.done).length,past=it.filter(x=>x.d<now).length,by=it.filter(x=>x.d<=now).length,left=it.filter(x=>!x.done);
+  const start=it.find(x=>x.d>=A)?.d||A,diff=k<past?k-past:k>by?k-by:0;
+  const st=!left.length?['ahead','全部完成']:diff<0?['late','落後 '+-diff+' 件']:diff>0?['ahead','超前 '+diff+' 件']:!by?['even',md(start)+' 開始']:k<by?['even','今天還有 '+(by-k)+' 件']:['ahead','跟上進度'];
+  return{it,k,n:it.length,by,left,st,diff,start,reach:!left.length?it.at(-1).d:k?it[k-1].d:null}};
+const li=(t,x)=>`<li class="${x.done?'d':x.d<today()?'o':''}"><label><input type="checkbox" id="${t.id}-${x.id}" data-t="${t.id}" data-i="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.t)}</span><time>${md(x.d)}</time></label>${x.x?`<button data-del="${esc(x.id)}" data-t="${t.id}" aria-label="刪除 ${esc(x.t)}">刪除</button>`:''}</li>`;
+const card=t=>{const c=calc(t),o=open[t.id];return`<div class="h"><h3>${t.name}</h3><span class="st ${c.st[0]}">${c.st[1]}</span></div><p class="goal">${t.goal}</p>
+<div class="bar" role="progressbar" aria-label="${t.name}" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.k}"><b style="width:${c.k/c.n*100}%"></b>${c.by<c.n?`<i style="left:${c.by/c.n*100}%"></i>`:''}</div>
+<div class="n"><span>${c.k}／${c.n} 件</span><span>今天應到 ${c.by} 件</span></div>
+<ul class="${o?'all':''}">${(o?c.it:c.left.slice(0,3)).map(x=>li(t,x)).join('')}</ul>
+<div class="act"><button data-open="${t.id}" aria-expanded="${!!o}">${o?'收起':'看全部、加項目'}</button>${c.diff<0?`<button data-re="${t.id}">從今天重排剩下的</button>`:''}${S[t.id]?.re?.from?`<button data-un="${t.id}">恢復原本日期</button>`:''}</div>
+${o?`<form class="add" data-add="${t.id}"><input type="text" id="n-${t.id}" maxlength="80" placeholder="加一件自己的事" aria-label="項目名稱" required><input type="date" id="d-${t.id}" value="${today()}" aria-label="日期" required><button>加入</button></form>`:''}`};
+const drawCard=id=>{const e=$('t-'+id);if(!e)return;const ul=e.querySelector('ul'),y=ul?.scrollTop,f=document.activeElement,fid=e.contains(f)?f.id:'',v=$('n-'+id)?.value,dv=$('d-'+id)?.value;
+  e.innerHTML=card(T[id]);const u=e.querySelector('ul');if(u&&y)u.scrollTop=y;if(v){$('n-'+id).value=v}if(dv&&$('d-'+id))$('d-'+id).value=dv;if(fid)$(fid)?.focus({preventScroll:true})};
+const drawTop=()=>{let k=0,n=0,late=0,ahead=0,td=0;const now=today();
+  $('rows').innerHTML=Object.values(T).map(t=>{const c=calc(t);k+=c.k;n+=c.n;c.diff<0?late++:c.diff>0&&ahead++;for(const x of c.it)if(x.done===now)td++;
+    const a=X(c.start),b=X(c.it.at(-1).d);return`<button class="r" data-go="${t.id}" style="--c:${t.c}" aria-label="${t.name}，${c.st[1]}"><span>${t.name}</span><div class="lane"><u style="left:${a}%;width:${Math.max(1,b-a)}%"></u>${c.reach&&c.reach>=A?`<b style="left:${Math.min(a,X(c.reach))}%;width:${Math.max(1.5,X(c.reach)-Math.min(a,X(c.reach)))}%"></b>`:''}${t.mark?`<em style="left:${X(t.mark)}%"></em>`:''}</div></button>`}).join('');
+  $('grid').innerHTML=['01','02','03','04','05','06','07'].map(m=>`<div class="mon" style="left:${X('2027-'+m+'-01')}%">${+m}月</div>`).join('')+`<div id="now" style="left:${X(now)}%"><i>今天 ${md(now)}</i></div>`;
+  $('sum').innerHTML=dead?esc(dead):!ready?'讀取進度中…':`完成 <b>${k}</b>／${n} 件，今天勾了 <b>${td}</b> 件${late?`，<b>${late}</b> 項落後`:''}${ahead?`，<b>${ahead}</b> 項超前`:''}`};
+const drawAll=()=>{$('nav').innerHTML=['全部',...PLAN.map(g=>g.g)].map(g=>`<button data-f="${g}" aria-pressed="${g==filter}">${g}</button>`).join('');
+  $('list').innerHTML=PLAN.filter(g=>filter=='全部'||g.g==filter).map(g=>`<section><h2>${g.g}</h2><div class="g">${g.tracks.map(t=>`<article class="t" id="t-${t.id}" style="--c:${t.c}">${card(t)}</article>`).join('')}</div></section>`).join('');drawTop()};
+let tm;const toast=(m,un)=>{const e=$('toast');e.firstElementChild.textContent=m;$('undo').hidden=!un;$('undo').onclick=()=>{e.hidden=true;un&&un()};e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,6000)};
+// 每個項目一份文件，一次只送一筆寫入
+const flush=async id=>{if(busy[id]||!pend[id])return;busy[id]=pend[id];pend[id]=null;const r=db.doc('tracks/'+id);
+  try{if(srv[id])await r.update(busy[id]);else await r.set(mix({},busy[id]));srv[id]=mix(srv[id]||{},busy[id])}
+  catch(e){pend[id]=null;S[id]=srv[id]||{};drawCard(id);drawTop();toast(e&&e.name=='QuotaExceededError'?'空間滿了，這次沒有存到':'這次沒有存到，請再試一次')}
+  busy[id]=null;if(pend[id])flush(id)};
+const save=(id,p)=>{if(!db||!ready){toast(dead||'還在讀取進度，請等一下再勾');drawCard(id);return false}S[id]=mix(S[id]||{},p);pend[id]=mix(pend[id]||{},p);drawCard(id);drawTop();flush(id);return true};
+document.addEventListener('change',e=>{const {t,i}=e.target.dataset;if(!i||e.target.type!='checkbox')return;const on=e.target.checked,old=S[t]?.done?.[i]||null,x=calc(T[t]).it.find(x=>x.id==i);
+  if(save(t,{done:{[i]:on?today():null}}))toast((on?'完成：':'取消完成：')+x.t,()=>save(t,{done:{[i]:old}}))});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.f){filter=d.f;drawAll()}
+  else if(d.go){filter='全部';drawAll();$('t-'+d.go).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  else if(d.open){open[d.open]=!open[d.open];drawCard(d.open);const u=$('t-'+d.open).querySelector('.all'),f=u?.querySelector('li:not(.d)');if(f)u.scrollTop=f.offsetTop-u.offsetTop-46;$('t-'+d.open).querySelector('[data-open]').focus({preventScroll:true})}
+  else if(d.re){const old=S[d.re]?.re||null,ids=calc(T[d.re]).left.filter(x=>!x.x).map(x=>x.id);if(save(d.re,{re:{from:today(),ids}}))toast('剩下的已從今天重新排開',()=>save(d.re,{re:old||{from:null,ids:[]}}))}
+  else if(d.un){const old=S[d.un].re;if(save(d.un,{re:{from:null,ids:[]}}))toast('已恢復原本日期',()=>save(d.un,{re:old}))}
+  else if(d.del){const old=S[d.t].extra[d.del];if(save(d.t,{extra:{[d.del]:null}}))toast('已刪除：'+old.t,()=>save(d.t,{extra:{[d.del]:old}}))}});
+document.addEventListener('submit',e=>{const id=e.target.dataset.add;if(!id)return;e.preventDefault();const n=$('n-'+id),t=n.value.trim(),d=$('d-'+id).value;if(!t||!d)return;
+  if(!db||!ready){toast(dead||'還在讀取進度，請等一下');return}n.value='';save(id,{extra:{['x'+Date.now().toString(36)]:{t,d}}});toast('已加入：'+t)});
+// 進度存在這個瀏覽器的 localStorage；第一次打開時帶入搬過來的紀錄
+const KEY='progress-v1',read=()=>JSON.parse(localStorage.getItem(KEY)||'null');
+const put=(id,p)=>{const all=read()||{};all[id]=mix(all[id]||{},p);localStorage.setItem(KEY,JSON.stringify(all))};
+const store={doc:p=>{const id=p.split('/')[1],w=async v=>put(id,v);return{set:w,update:w}}};
+const load=()=>{const all=read()||{};for(const id in T){S[id]=all[id]||{};srv[id]=all[id]||{}}};
+const boot=()=>{try{if(!read())localStorage.setItem(KEY,JSON.stringify(SEED));load();db=store;ready=true}
+  catch(e){dead='這個瀏覽器不允許儲存，沒辦法記錄進度'}
+  drawAll()};
+addEventListener('storage',e=>{if(e.key===KEY&&ready){load();drawAll()}});
+let last=today();setInterval(()=>{if(today()!=last){last=today();drawAll()}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=last){last=today();drawAll()}});
+boot();
+}
