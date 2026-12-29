@@ -55,7 +55,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('submit',e=>{const id=e.target.dataset.add;if(!id)return;e.preventDefault();const n=$('n-'+id),t=n.value.trim(),d=$('d-'+id).value;if(!t||!d)return;
   if(!db||!ready){toast(dead||'還在讀取進度，請等一下');return}n.value='';save(id,{extra:{['x'+Date.now().toString(36)]:{t,d}}});toast('已加入：'+t)});
 // 進度存在資料庫，手機和電腦共用。這個瀏覽器也留一份（KEY）和還沒送出的變更（WAIT），沒網路時照樣能勾，連上再補送。
-const KEY='progress-v1',WAIT='progress-wait',API='https://azlxwxvfgmtcwbwugpxg.supabase.co/rest/v1/rpc/progress_sync',PUB='sb_publishable_fcA4p9MUX9H_LtjMU7XNAA_qOh87Amf';
+const KEY='progress-v1',WAIT='progress-wait',FB=window.FBTEST||'https://firestore.googleapis.com/v1',DOCS='projects/joanooo/databases/(default)/documents';
 const get=(k,d)=>JSON.parse(localStorage.getItem(k)||'null')||d,set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const load=()=>{const all=get(KEY,{});for(const id in T){S[id]=all[id]||{};srv[id]=all[id]||{}}};
 const queue=(id,p)=>set(WAIT,[...get(WAIT,[]),{n:Date.now().toString(36)+Math.random().toString(36).slice(2,8),id,p}]);
@@ -66,8 +66,17 @@ const carry=()=>{const old=get(KEY,null);if(!old||localStorage.getItem(WAIT)!==n
     for(const f of ['done','extra'])for(const k in a[f]||{})if(JSON.stringify(a[f][k])!==JSON.stringify((b[f]||{})[k]))(p[f]=p[f]||{})[k]=a[f][k];
     if(a.re)p.re=a.re;if(Object.keys(p).length)queue(id,p)}};
 let going=false,again=false;
-const once=async()=>{const sent=get(WAIT,[]),c=new AbortController(),t=setTimeout(()=>c.abort(),15000);let r;
-  try{r=await fetch(API,{method:'POST',signal:c.signal,headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify({k:SYNCKEY,patches:sent.map(x=>({id:x.id,p:x.p}))})});if(!r.ok)throw Error('sync '+r.status);r=await r.json()}finally{clearTimeout(t)}
+// Firestore 的欄位格式互轉
+const enc=v=>v==null?{nullValue:null}:Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:typeof v=='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)]))}}:{stringValue:String(v)};
+const decode=v=>v.mapValue?fields(v.mapValue.fields):v.arrayValue?(v.arrayValue.values||[]).map(decode):v.stringValue??null;
+const fields=f=>Object.fromEntries(Object.entries(f||{}).map(([k,x])=>[k,decode(x)]));
+const once=async()=>{const sent=get(WAIT,[]),c=new AbortController(),t=setTimeout(()=>c.abort(),15000),name=DOCS+'/progress/'+SYNCKEY;let r;
+  const call=async(u,o)=>{const q=await fetch(FB+'/'+u,{signal:c.signal,...o});if(!q.ok)throw Error('sync '+q.status);return q.json()};
+  try{if(sent.length){let all={};for(const x of sent)all=mix(all,{[x.id]:x.p});
+      // 只更新有動到的欄位，兩台同時勾不同項目也不會互相蓋掉
+      const paths=[];for(const id in all)for(const f in all[id])if(f=='re')paths.push(id+'.re');else for(const k in all[id][f])paths.push(id+'.'+f+'.'+k);
+      await call(DOCS+':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name,fields:enc(all).mapValue.fields},updateMask:{fieldPaths:paths}}]})})}
+    r=fields((await call(name)).fields)}finally{clearTimeout(t)}
   const ids=new Set(sent.map(x=>x.n)),rest=get(WAIT,[]).filter(x=>!ids.has(x.n));for(const x of rest)r[x.id]=mix(r[x.id]||{},x.p);
   const before=localStorage.getItem(KEY);set(WAIT,rest);set(KEY,r);return before!==localStorage.getItem(KEY)};
 const show=()=>{load();if(document.activeElement?.closest?.('.add'))drawTop();else Object.keys(T).forEach(drawCard),drawTop()};
