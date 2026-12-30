@@ -20,20 +20,22 @@ const calc=t=>{const s=S[t.id]||{},done=s.done||{};
   const start=it.find(x=>x.d>=A)?.d||A,diff=k<past?k-past:k>by?k-by:0;
   const st=!left.length?['ahead','全部完成']:diff<0?['late','落後 '+-diff+' 件']:diff>0?['ahead','超前 '+diff+' 件']:!by?['even',md(start)+' 開始']:k<by?['even','今天還有 '+(by-k)+' 件']:['ahead','跟上進度'];
   return{it,k,n:it.length,by,left,st,diff,start,reach:!left.length?it.at(-1).d:k?it[k-1].d:null}};
-const li=(t,x)=>`<li class="${x.done?'d':x.d<today()?'o':''}"><label><input type="checkbox" id="${t.id}-${x.id}" data-t="${t.id}" data-i="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.t)}</span><time>${md(x.d)}</time></label>${x.x?`<button data-del="${esc(x.id)}" data-t="${t.id}" aria-label="刪除 ${esc(x.t)}">刪除</button>`:''}</li>`;
-const card=t=>{const c=calc(t),o=open[t.id];return`<div class="h"><h3>${t.name}</h3><span class="st ${c.st[0]}">${c.st[1]}</span></div><p class="goal">${t.goal}</p>
+const li=(t,x)=>`<li class="${x.done?'d':x.d<today()?'o':''}"><label><input type="checkbox" id="${t.id}-${x.id}" data-t="${t.id}" data-i="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.t)}</span><time datetime="${x.done||x.d}">${x.done?md(x.done)+' 完成':md(x.d)+' 截止'}</time></label>${x.x?`<button data-del="${esc(x.id)}" data-t="${t.id}" aria-label="刪除 ${esc(x.t)}">刪除</button>`:''}</li>`;
+const card=t=>{const c=calc(t),o=open[t.id],l=c.it.filter(x=>x.done).reduce((m,x)=>!m||x.done>=m.done?x:m,null);return`<div class="h"><h3>${t.name}</h3><span class="st ${c.st[0]}">${c.st[1]}</span></div><p class="goal">${t.goal}</p>
 <div class="bar" role="progressbar" aria-label="${t.name}" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.k}"><b style="width:${c.k/c.n*100}%"></b>${c.by<c.n?`<i style="left:${c.by/c.n*100}%"></i>`:''}</div>
 <div class="n"><span>${c.k}／${c.n} 件</span><span>今天應到 ${c.by} 件</span></div>
+${l&&!o?`<p class="last">截至 ${md(l.done)}：${esc(l.t)}</p>`:''}
 <ul class="${o?'all':''}">${(o?c.it:c.left.slice(0,3)).map(x=>li(t,x)).join('')}</ul>
 <div class="act"><button data-open="${t.id}" aria-expanded="${!!o}">${o?'收起':'看全部、加項目'}</button>${c.diff<0?`<button data-re="${t.id}">從今天重排剩下的</button>`:''}${S[t.id]?.re?.from?`<button data-un="${t.id}">恢復原本日期</button>`:''}</div>
 ${o?`<form class="add" data-add="${t.id}"><input type="text" id="n-${t.id}" maxlength="80" placeholder="加一件自己的事" aria-label="項目名稱" required><input type="date" id="d-${t.id}" value="${today()}" aria-label="日期" required><button>加入</button></form>`:''}`};
 const drawCard=id=>{const e=$('t-'+id);if(!e)return;const ul=e.querySelector('ul'),y=ul?.scrollTop,f=document.activeElement,fid=e.contains(f)?f.id:'',v=$('n-'+id)?.value,dv=$('d-'+id)?.value;
   e.innerHTML=card(T[id]);const u=e.querySelector('ul');if(u&&y)u.scrollTop=y;if(v){$('n-'+id).value=v}if(dv&&$('d-'+id))$('d-'+id).value=dv;if(fid)$(fid)?.focus({preventScroll:true})};
+const AT='progress-at',stamp=()=>{const s=localStorage.getItem(AT);if(!s)return'';const d=new Date(s);return`截至 <b>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b>，`};
 const drawTop=()=>{let k=0,n=0,late=0,ahead=0,td=0;const now=today();
   $('rows').innerHTML=Object.values(T).map(t=>{const c=calc(t);k+=c.k;n+=c.n;c.diff<0?late++:c.diff>0&&ahead++;for(const x of c.it)if(x.done===now)td++;
     const a=X(c.start),b=X(c.it.at(-1).d);return`<button class="r" data-go="${t.id}" style="--c:${t.c}" aria-label="${t.name}，${c.st[1]}"><span>${t.name}</span><div class="lane"><u style="left:${a}%;width:${Math.max(1,b-a)}%"></u>${c.reach&&c.reach>=A?`<b style="left:${Math.min(a,X(c.reach))}%;width:${Math.max(1.5,X(c.reach)-Math.min(a,X(c.reach)))}%"></b>`:''}${t.mark?`<em style="left:${X(t.mark)}%"></em>`:''}</div></button>`}).join('');
   $('grid').innerHTML=['01','02','03','04','05','06','07'].map(m=>`<div class="mon" style="left:${X('2027-'+m+'-01')}%">${+m}月</div>`).join('')+`<div id="now" style="left:${X(now)}%"><i>今天 ${md(now)}</i></div>`;
-  $('sum').innerHTML=dead?esc(dead):!ready?'讀取進度中…':`完成 <b>${k}</b>／${n} 件，今天勾了 <b>${td}</b> 件${late?`，<b>${late}</b> 項落後`:''}${ahead?`，<b>${ahead}</b> 項超前`:''}${off?'。目前連不上同步，變更先存在這台，連上會自動補送':''}`};
+  $('sum').innerHTML=dead?esc(dead):!ready?'讀取進度中…':`${stamp()}完成 <b>${k}</b>／${n} 件，今天勾了 <b>${td}</b> 件${late?`，<b>${late}</b> 項落後`:''}${ahead?`，<b>${ahead}</b> 項超前`:''}${off?'。目前連不上同步，變更先存在這台，連上會自動補送':''}`};
 const drawAll=()=>{$('nav').innerHTML=['全部',...PLAN.map(g=>g.g)].map(g=>`<button data-f="${g}" aria-pressed="${g==filter}">${g}</button>`).join('');
   $('list').innerHTML=PLAN.filter(g=>filter=='全部'||g.g==filter).map(g=>`<section><h2>${g.g}</h2><div class="g">${g.tracks.map(t=>`<article class="t" id="t-${t.id}" style="--c:${t.c}">${card(t)}</article>`).join('')}</div></section>`).join('');drawTop()};
 let tm;const toast=(m,un)=>{const e=$('toast');e.firstElementChild.textContent=m;$('undo').hidden=!un;$('undo').onclick=()=>{e.hidden=true;un&&un()};e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,6000)};
@@ -59,7 +61,7 @@ const KEY='progress-v1',WAIT='progress-wait',FB=window.FBTEST||'https://firestor
 const get=(k,d)=>JSON.parse(localStorage.getItem(k)||'null')||d,set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const load=()=>{const all=get(KEY,{});for(const id in T){S[id]=all[id]||{};srv[id]=all[id]||{}}};
 const queue=(id,p)=>set(WAIT,[...get(WAIT,[]),{n:Date.now().toString(36)+Math.random().toString(36).slice(2,8),id,p}]);
-const store={doc:p=>{const id=p.split('/')[1],w=async v=>{queue(id,v);const all=get(KEY,{});all[id]=mix(all[id]||{},v);set(KEY,all);sync()};return{set:w,update:w}}};
+const store={doc:p=>{const id=p.split('/')[1],w=async v=>{queue(id,v);const all=get(KEY,{});all[id]=mix(all[id]||{},v);set(KEY,all);localStorage.setItem(AT,new Date().toISOString());sync()};return{set:w,update:w}}};
 // 同步功能上線前就在這個瀏覽器勾的：只送出和搬過來的紀錄不一樣的部分
 const carry=()=>{const old=get(KEY,null);if(!old||localStorage.getItem(WAIT)!==null)return;
   for(const id in old){const a=old[id],b=SEED[id]||{},p={};
@@ -70,15 +72,15 @@ let going=false,again=false;
 const enc=v=>v==null?{nullValue:null}:Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:typeof v=='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)]))}}:{stringValue:String(v)};
 const decode=v=>v.mapValue?fields(v.mapValue.fields):v.arrayValue?(v.arrayValue.values||[]).map(decode):v.stringValue??null;
 const fields=f=>Object.fromEntries(Object.entries(f||{}).map(([k,x])=>[k,decode(x)]));
-const once=async()=>{const sent=get(WAIT,[]),c=new AbortController(),t=setTimeout(()=>c.abort(),15000),name=DOCS+'/progress/'+SYNCKEY;let r;
+const once=async()=>{const sent=get(WAIT,[]),c=new AbortController(),t=setTimeout(()=>c.abort(),15000),name=DOCS+'/progress/'+SYNCKEY;let r,at;
   const call=async(u,o)=>{const q=await fetch(FB+'/'+u,{signal:c.signal,...o});if(!q.ok)throw Error('sync '+q.status);return q.json()};
   try{if(sent.length){let all={};for(const x of sent)all=mix(all,{[x.id]:x.p});
       // 只更新有動到的欄位，兩台同時勾不同項目也不會互相蓋掉
       const paths=[];for(const id in all)for(const f in all[id])if(f=='re')paths.push(id+'.re');else for(const k in all[id][f])paths.push(id+'.'+f+'.'+k);
       await call(DOCS+':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name,fields:enc(all).mapValue.fields},updateMask:{fieldPaths:paths}}]})})}
-    r=fields((await call(name)).fields)}finally{clearTimeout(t)}
+    const got=await call(name);r=fields(got.fields);at=got.updateTime}finally{clearTimeout(t)}
   const ids=new Set(sent.map(x=>x.n)),rest=get(WAIT,[]).filter(x=>!ids.has(x.n));for(const x of rest)r[x.id]=mix(r[x.id]||{},x.p);
-  const before=localStorage.getItem(KEY);set(WAIT,rest);set(KEY,r);return before!==localStorage.getItem(KEY)};
+  const snap=()=>localStorage.getItem(KEY)+localStorage.getItem(AT),before=snap();set(WAIT,rest);set(KEY,r);if(at&&!rest.length)localStorage.setItem(AT,at);return before!==snap()};
 const show=()=>{load();if(document.activeElement?.closest?.('.add'))drawTop();else Object.keys(T).forEach(drawCard),drawTop()};
 const sync=async()=>{if(going){again=true;return}going=true;
   try{const ch=navigator.locks?await navigator.locks.request('progress-sync',once):await once(),was=off;off=false;if(ch)show();else if(was)drawTop()}
