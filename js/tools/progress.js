@@ -13,7 +13,7 @@ for(const t of Object.values(T)){const auto=typeof t.items[0]=='string',due=auto
 const S={},srv={},pend={},busy={},open={};let ready=false,off=false,db=null,filter='全部',dead='';
 const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])?mix(o[k]||{},b[k]):b[k];return o};
 const calc=t=>{const s=S[t.id]||{},done=s.done||{};
-  let it=t.base.map(x=>({...x}));for(const [id,e] of Object.entries(s.extra||{}))if(e&&e.t)it.push({id,t:e.t,d:e.d,x:1});
+  let it=t.base.map(x=>({...x}));for(const [id,e] of Object.entries(s.extra||{}).sort((a,b)=>a[0]<b[0]?-1:1))if(e&&e.t)it.push({id,t:e.t,d:e.d,x:1});
   if(s.re&&s.re.from){const m=it.filter(x=>!x.x&&(s.re.ids||[]).includes(x.id)),end=t.end>s.re.from?t.end:s.re.from,q=spread(m.length,s.re.from,end);m.forEach((x,i)=>x.d=q[i])}
   it.forEach(x=>x.done=done[x.id]||'');it=it.map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?-1:a[0].d>b[0].d?1:a[1]-b[1]).map(a=>a[0]);
   const now=today(),k=it.filter(x=>x.done).length,past=it.filter(x=>x.d<now).length,by=it.filter(x=>x.d<=now).length,left=it.filter(x=>!x.done);

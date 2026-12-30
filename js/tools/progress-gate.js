@@ -12,7 +12,7 @@ const open=async code=>{const f=await file,raw=await crypto.subtle.importKey('ra
   window.SYNCKEY=[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
   window.PLAN=d.PLAN;window.REST=d.REST;window.SEED=d.SEED;
   $('lock').hidden=true;document.body.classList.remove('locked');
-  const s=document.createElement('script');s.src='../js/tools/progress.js?v=4';document.body.append(s)};
+  const s=document.createElement('script');s.src='../js/tools/progress.js?v=5';document.body.append(s)};
 const why=e=>e.name=='OperationError'?'通行碼不對，再試一次':'讀不到計畫內容，請檢查網路後重新整理';
 const ask=m=>{$('lock').hidden=false;$('lockmsg').textContent=m||''};
 document.querySelector('#lock form').addEventListener('submit',async e=>{e.preventDefault();const c=$('code').value;$('lockmsg').textContent='';
