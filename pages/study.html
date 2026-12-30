@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一組練習</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<style>
+:root{--bg:#0a0a0c;--ink:#eef0fb;--dim:#a9aec6;--card:#12131c;--line:#2b2d44;--en:#93c5fd;--ja:#c4b5fd;--ok:#86efac;--no:#fda4af;--c:var(--en)}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:radial-gradient(900px 500px at 0 0,#1c1e3c,transparent),var(--bg);background-repeat:no-repeat;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body.ja{--c:var(--ja)}
+.w{max-width:960px;margin:auto;padding:0 16px}
+header{padding:36px 0 18px}h1,h2{font-family:"Noto Serif TC",serif;line-height:1.15;margin:0}h1{font-size:40px}h2{font-size:26px;margin-bottom:12px}h3{font-size:18px;margin:28px 0 8px;color:var(--c)}
+header p{margin:8px 0 0;color:var(--dim)}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#tabs button{text-align:left;padding:14px;border-radius:16px}#tabs b{display:block;font-size:18px}#tabs span{color:var(--dim);font-size:14px}
+#tabs .j{--c:var(--ja)}#tabs [aria-selected=true]{background:var(--c);color:#11121d;border-color:var(--c)}#tabs [aria-selected=true] span{color:#2c2f4a}
+@media(max-width:640px){#tabs{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:34px}}
+main.w{padding:28px 16px 48px}.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.modes button{border-radius:99px}.modes [aria-pressed=true]{border-color:var(--c);background:#24264a}
+.q{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.q .top{display:flex;justify-content:space-between;color:var(--dim);font-size:14px}.bar{height:6px;border-radius:9px;background:var(--line);margin:8px 0 20px}.bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.big{font-size:34px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.big.s{font-size:22px;font-weight:500}[lang=ja]{font-family:"Noto Sans JP","Noto Sans TC",sans-serif}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}.ops button{text-align:left;min-height:52px;background:#1a1c2b}@media(max-width:480px){.ops{grid-template-columns:1fr}}
+.ops .y{border-color:var(--ok);background:#143324;opacity:1}.ops .n{border-color:var(--no);background:#3a1822;opacity:1}
+.fb{margin-top:16px}.fb p{margin:0 0 10px}.go{background:var(--c);color:#11121d;font-weight:700;border-color:var(--c)}
+.word{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 44px;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.word b{font-size:19px}.word small,.dim{color:var(--dim);font-size:14px}.word .m{display:block}.say{padding:0;width:44px;display:grid;place-items:center}
+@media(max-width:600px){.word{grid-template-columns:minmax(0,1fr) 44px}.word .x{grid-row:2;grid-column:1/-1}}
+.hide .m,.hide .z{filter:blur(7px)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.k td{text-align:center;width:20%;padding:6px 2px;font-size:21px}.k small{display:block;color:var(--dim);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.two{grid-template-columns:1fr}}.two div{background:var(--card);border-radius:12px;padding:12px}
+.plan{border-top:1px solid var(--line);background:#0e0f18;padding:36px 0 48px}.plan a{color:var(--en)}.plan table{font-size:15px}
+@media(max-width:600px){.plan thead{display:none}.plan tr{display:block;border-top:1px solid var(--line);padding:10px 0}.plan td{display:block;border:0;padding:2px 0}.plan td:first-child{font-weight:700}}
+</style></head><body>
+<header><div class="w"><p style="margin:0 0 14px"><a href="progress.html" style="color:var(--en)">回畢業進度</a></p><h1>第一組練習</h1><p>每一塊都先看「內容」，再做「測驗」。答錯的題目會一直出現，直到你答對。</p></div></header>
+<div class="w" id="tabs" role="tablist" aria-label="四個部分"></div>
+<main class="w" id="m"></main>
+<section class="plan"><div class="w"><h2>整套教材怎麼走</h2>
+<table><thead><tr><th>項目</th><th>用什麼</th><th>各組範圍</th></tr></thead><tbody>
+<tr><td>多益單字</td><td>TOEIC Service List 1.2，依多益出現頻率排的 1,250 字，加上 New General Service List 的基礎字</td><td>第 1–25 組：TSL 高頻商務字。第 26–50 組：NGSL 裡較難的字</td></tr>
+<tr><td>多益文法</td><td>這裡的重點整理，每個觀念配 30 題 Part 5</td><td>第 1 組：詞性判斷。第 2 組：字尾與位置，再來是時態</td></tr>
+<tr><td>日文單字</td><td>這裡整理的單字，每個都有例句</td><td>N5 30 組、N4 30 組、N3 85 組。第 1 組：自我介紹</td></tr>
+<tr><td>日文文法</td><td>國際交流基金會《いろどり》，免費，有 PDF 和音檔</td><td>N5 對應入門（A1），N4 對應初級 1、2（A2），N3 用初中級（A2/B1）再補考試文法。對應是我抓的，官方沒有標 JLPT 級數</td></tr></tbody></table>
+<p class="dim">多益字表：<a href="https://www.newgeneralservicelist.com/toeic-service-list">TOEIC Service List 1.2</a>，Browne 與 Culligan 製作，CC BY-SA 4.0。第一組選自前 82 名，略過 airport 這類你應該已經會的字；中譯與例句另外編寫。日文：<a href="https://www.irodori.jpf.go.jp/">いろどり 官方網站</a>。JLPT 官方沒有公布單字表，N5 分級是參考用。</p></div></section>
+<script src="../js/tools/study-g1.js?v=1"></script>
+<script>{
+const G=window.G1,$=s=>document.querySelector(s),M=$('#m');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mixUp=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const canSay='speechSynthesis'in window;
+const say=(t,l)=>{if(!canSay)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===l);if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)};
+const spk=(t,l)=>canSay?`<button class="say" data-say="${esc(t)}" data-l="${l}" aria-label="唸出 ${esc(t)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></button>`:'<span></span>';
+const EN=G.en.flatMap(g=>g[1]),JA=G.ja.flatMap(g=>g[1]);
+const KA=Object.values(G.kana).flatMap(([h,k,r])=>{const R=r.split('|').map(x=>x.split(' '));return [h,k].flatMap(s=>s.split('|').flatMap((row,i)=>[...row].map((c,j)=>[c,R[i][j]]).filter(x=>x[0]!=='　')))});
+const near={};G.mix.forEach(([a,ra,b,rb])=>{near[a]=rb;near[b]=ra});
+// 題目：q 題目, l 語言, a 正解, o 其他選項, n 解析, s 要唸的字
+const pick=(all,ans,k)=>mixUp([...new Set(all.filter(x=>x!==ans))]).slice(0,k);
+const enq=rev=>EN.map(w=>({q:rev?w[2]:w[0],a:rev?w[0]:w[2],o:pick(EN.map(x=>x[rev?0:2]),rev?w[0]:w[2],3),n:`<b>${w[0]}</b> ${w[1]} ${w[2]}<br>${w[3]}<br><span class="dim">${w[4]}</span>`,s:w[0],sl:'en-US',hs:rev}));
+const jaq=rev=>JA.map(w=>{const f=w[0]===w[1]?w[0]:`${w[0]}（${w[1]}）`;const nm=x=>x[0]===x[1]?x[0]:`${x[0]}（${x[1]}）`;return{q:rev?w[2]:w[0],l:rev?'':'ja',a:rev?f:w[2],o:pick(JA.map(x=>rev?nm(x):x[2]),rev?f:w[2],3),n:`<b lang="ja">${f}</b> ${w[2]}<br><span lang="ja">${w[3]}<br>${w[4]}</span><br><span class="dim">${w[5]}</span>`,s:w[1].split('／')[0],sl:'ja-JP',hs:rev}});
+const kaq=f=>KA.filter(f).map(([c,r])=>{const o=pick(KA.map(x=>x[1]),r,3);if(near[c]&&!o.includes(near[c]))o[0]=near[c];return{q:c,l:'ja',a:r,o,n:`<b lang="ja">${c}</b> 唸 ${r}`,s:c,sl:'ja-JP',hs:true}});
+const list=(gs,ja)=>gs.map(([t,ws])=>`<h3>${t}（${ws.length} 個）</h3>`+ws.map(w=>ja?`<div class="word"><div lang="ja"><b>${w[0]}</b>${w[0]===w[1]?'':` <small>${w[1]}</small>`}<span class="m" lang="zh-Hant">${w[2]}</span></div><div class="x"><span lang="ja">${w[3]}<br><small>${w[4]}</small></span><br><small class="z">${w[5]}</small></div>${spk(w[1].split('／')[0],'ja-JP')}</div>`:`<div class="word"><div><b>${w[0]}</b> <small>${w[1]}</small><span class="m">${w[2]}</span></div><div class="x">${w[3]}<br><small class="z">${w[4]}</small>${w[5]?`<br><small>家族字：${w[5]}</small>`:''}</div>${spk(w[0],'en-US')}</div>`).join('')).join('');
+const hideBtn='<button id="hide" aria-pressed="false">遮住中文，自己先想</button>';
+const isK=c=>c>='ァ'&&c<='ヺ';
+const T=[
+{n:'英文單字',d:'50 字，約 40 分鐘',t:'多益單字第 1 組：職場、買賣、出差、信件',modes:{'內容':()=>hideBtn+list(G.en),'英翻中':()=>enq(false),'中翻英':()=>enq(true)}},
+{n:'英文文法',d:'1 個觀念、30 題，約 30 分鐘',t:'多益文法第 1 組：看空格位置判斷詞性',modes:{'內容':()=>`<p>Part 5 常考同一個字的四種詞性。先不要翻譯，看空格前後缺什麼就能選。</p>
+<table><tr><th>空格在哪裡</th><th>選什麼</th><th>例子</th></tr>
+<tr><td>a、the、your、形容詞後面，而且後面沒有名詞</td><td>名詞</td><td>We need your <b>approval</b>.</td></tr>
+<tr><td>名詞前面，或 be、look、seem、become 後面</td><td>形容詞</td><td>a <b>convenient</b> location<br>The lobby looks <b>beautiful</b>.</td></tr>
+<tr><td>句子缺動詞；或在 to、will、must、Please 後面</td><td>動詞</td><td>Please <b>notify</b> us.</td></tr>
+<tr><td>修飾動詞、形容詞；或句子已經完整</td><td>副詞</td><td>She <b>carefully</b> checked it.</td></tr></table>
+<h3>三個步驟</h3><p>1. 找主詞和動詞，看有沒有缺。<br>2. 看空格的前一個字和後一個字。<br>3. 選項剩兩個時，才看意思。</p>
+<h3>最容易錯的兩個地方</h3><p>be 動詞和過去分詞中間要放副詞：was <b>safely</b> delivered。<br>look 後面接形容詞，不接副詞：looks <b>beautiful</b>。</p>`,'30 題':()=>G.gr.map(([q,o,n])=>({q:q.replace('___','＿＿＿'),sm:1,a:o[0],o:o.slice(1),n:`${esc(q).replace('___',`<b>${o[0]}</b>`)}<br>${n}`}))}},
+{n:'五十音',j:1,d:'71 音，約 20 分鐘',t:'日文文法第 1 項：五十音複習',modes:{'內容':()=>Object.entries(G.kana).map(([t,[h,k,r]])=>{const K=k.split('|'),R=r.split('|');return`<h3>${t}（平假名、片假名）</h3><table class="k" lang="ja">${h.split('|').map((row,i)=>`<tr>${[0,1,2,3,4].map(j=>row[j]&&row[j]!=='　'?`<td>${row[j]} ${K[i][j]}<small>${R[i].split(' ')[j]}</small></td>`:'<td></td>').join('')}</tr>`).join('')}</table>`}).join('')+`<h3>長得很像的 10 組</h3><div class="two">${G.mix.map(x=>`<div><b lang="ja" style="font-size:24px">${x[0]}</b> ${x[1]}　<b lang="ja" style="font-size:24px">${x[2]}</b> ${x[3]}<br><small class="dim">${x[4]}</small></div>`).join('')}</div>`,'平假名':()=>kaq(x=>!isK(x[0])),'片假名':()=>kaq(x=>isK(x[0])),'只考很像的':()=>kaq(x=>x[0]in near)}},
+{n:'日文單字',j:1,d:'25 字，約 20 分鐘',t:'N5 單字第 1 組：自我介紹',modes:{'內容':()=>`<p>例句幾乎只用一個句型：<b lang="ja">A は B です</b>（A 是 B）。問句在最後加 <b lang="ja">か</b>，否定用 <b lang="ja">じゃありません</b>。這裡的 は 唸 wa。</p>`+hideBtn+list(G.ja,1),'日翻中':()=>jaq(false),'中翻日':()=>jaq(true)}}];
+const H=['ev','eg','kana','jv'];let t=Math.max(0,H.indexOf(location.hash.slice(1))),mode,R;
+function tabs(){$('#tabs').innerHTML=T.map((x,i)=>`<button role="tab" data-t="${i}" class="${x.j?'j':''}" aria-selected="${i===t}"><b>${x.n}</b><span>${x.d}</span></button>`).join('')}
+function show(m){mode=m||Object.keys(T[t].modes)[0];document.body.className=T[t].j?'ja':'';tabs();const v=T[t].modes[mode]();
+M.innerHTML=`<h2>${T[t].t}</h2><div class="modes">${Object.keys(T[t].modes).map(k=>`<button data-m="${k}" aria-pressed="${k===mode}">${k==='內容'||k==='30 題'?k:'測驗：'+k}</button>`).join('')}</div><div id="b"></div>`;
+if(typeof v==='string')$('#b').innerHTML=v;else start(v)}
+function start(qs){R={qs:mixUp(qs),n:qs.length,ok:0,first:0,miss:new Map()};ask()}
+function ask(){const x=R.qs[0];if(!x)return done();const ops=mixUp([x.a,...x.o]);
+$('#b').innerHTML=`<div class="q"><div class="top"><span>答對 ${R.ok}／${R.n}</span><span>答錯過 ${R.miss.size}</span></div><div class="bar"><i style="width:${R.ok/R.n*100}%"></i></div><div class="big ${x.sm?'s':''}" ${x.l?`lang="${x.l}"`:''}>${esc(x.q)} ${x.s&&!x.hs?spk(x.s,x.sl):''}</div><div class="ops">${ops.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`}
+function answer(b){const x=R.qs.shift(),good=b.dataset.o===x.a;
+document.querySelectorAll('.ops button').forEach(o=>{o.disabled=true;if(o.dataset.o===x.a)o.className='y'});
+if(good){R.ok++;if(!R.miss.has(x))R.first++}else{b.className='n';R.miss.set(x,1);R.qs.splice(Math.min(4,R.qs.length),0,x)}
+$('.fb').innerHTML=`<p>${good?'答對了。':'答錯，等一下會再考一次。'}</p><p>${x.n}</p><div class="modes">${x.s?spk(x.s,x.sl):''}<button class="go" id="next">下一題</button></div>`;$('#next').focus()}
+function done(){const ms=[...R.miss.keys()];$('#b').innerHTML=`<div class="q"><div class="big">第一次就答對 ${R.first}／${R.n}</div>${ms.length?`<p>要再看的 ${ms.length} 個：</p>${ms.map(x=>`<p>${x.n}</p>`).join('')}`:'<p>全部一次答對，可以進下一塊了。</p>'}<div class="modes">${ms.length?'<button class="go" id="again">只練答錯的</button>':''}<button data-m="${mode}">整組重做</button></div></div>`;R.ms=ms}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.say)say(d.say,d.l);else if(d.t){t=+d.t;show();history.replaceState(null,'','#'+H[t])}else if(d.m)show(d.m);else if(d.o!==undefined)answer(b);else if(b.id==='next'){ask();const q=$('.q');if(q.getBoundingClientRect().top<0)q.scrollIntoView()}else if(b.id==='again')start(R.ms);else if(b.id==='hide'){const on=$('#b').classList.toggle('hide');b.setAttribute('aria-pressed',on);b.textContent=on?'顯示中文':'遮住中文，自己先想'}});
+addEventListener('hashchange',()=>{const i=H.indexOf(location.hash.slice(1));if(i>=0&&i!==t){t=i;show()}});
+show();
+}</script></body></html>

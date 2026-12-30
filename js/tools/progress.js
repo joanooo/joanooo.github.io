@@ -10,6 +10,8 @@ const spread=(n,from,to)=>{const w=[];for(let d=D(from);iso(d)<=to;d.setDate(d.g
   if(!w.length)w.push(to);return Array.from({length:n},(_,i)=>w[Math.min(w.length-1,Math.floor((i+1)*w.length/n)-1<0?0:Math.ceil((i+1)*w.length/n)-1)])};
 for(const t of Object.values(T)){const auto=typeof t.items[0]=='string',due=auto&&spread(t.items.length,t.from,t.to);
   t.base=t.items.map((x,i)=>({id:'i'+(i+1),t:auto?x:x[0],d:auto?due[i]:x[1]}));t.end=t.base.map(x=>x.d).sort().at(-1)}
+// 已經準備好練習內容的項目，在旁邊放「練習」連結
+const LINK={ev:{i1:'study.html#ev'},eg:{i1:'study.html#eg'},jg:{i1:'study.html#kana'},jv:{i1:'study.html#jv'}};
 const S={},srv={},pend={},busy={},open={};let ready=false,off=false,db=null,filter='全部',dead='';
 const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])?mix(o[k]||{},b[k]):b[k];return o};
 const calc=t=>{const s=S[t.id]||{},done=s.done||{};
@@ -20,7 +22,7 @@ const calc=t=>{const s=S[t.id]||{},done=s.done||{};
   const start=it.find(x=>x.d>=A)?.d||A,diff=k<past?k-past:k>by?k-by:0;
   const st=!left.length?['ahead','全部完成']:diff<0?['late','落後 '+-diff+' 件']:diff>0?['ahead','超前 '+diff+' 件']:!by?['even',md(start)+' 開始']:k<by?['even','今天還有 '+(by-k)+' 件']:['ahead','跟上進度'];
   return{it,k,n:it.length,by,left,st,diff,start,reach:!left.length?it.at(-1).d:k?it[k-1].d:null}};
-const li=(t,x)=>`<li class="${x.done?'d':x.d<today()?'o':''}"><label><input type="checkbox" id="${t.id}-${x.id}" data-t="${t.id}" data-i="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.t)}</span><time datetime="${x.done||x.d}">${x.done?md(x.done)+' 完成':md(x.d)+' 截止'}</time></label>${x.x?`<button data-del="${esc(x.id)}" data-t="${t.id}" aria-label="刪除 ${esc(x.t)}">刪除</button>`:''}</li>`;
+const li=(t,x)=>`<li class="${x.done?'d':x.d<today()?'o':''}"><label><input type="checkbox" id="${t.id}-${x.id}" data-t="${t.id}" data-i="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.t)}</span><time datetime="${x.done||x.d}">${x.done?md(x.done)+' 完成':md(x.d)+' 截止'}</time></label>${LINK[t.id]?.[x.id]?`<a class="go" href="${LINK[t.id][x.id]}" aria-label="練習 ${esc(x.t)}">練習</a>`:''}${x.x?`<button data-del="${esc(x.id)}" data-t="${t.id}" aria-label="刪除 ${esc(x.t)}">刪除</button>`:''}</li>`;
 const card=t=>{const c=calc(t),o=open[t.id],l=c.it.filter(x=>x.done).reduce((m,x)=>!m||x.done>=m.done?x:m,null);return`<div class="h"><h3>${t.name}</h3><span class="st ${c.st[0]}">${c.st[1]}</span></div><p class="goal">${t.goal}</p>
 <div class="bar" role="progressbar" aria-label="${t.name}" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.k}"><b style="width:${c.k/c.n*100}%"></b>${c.by<c.n?`<i style="left:${c.by/c.n*100}%"></i>`:''}</div>
 <div class="n"><span>${c.k}／${c.n} 件</span><span>今天應到 ${c.by} 件</span></div>
